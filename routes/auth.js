@@ -14,7 +14,7 @@ const { authenticate } = require('../middleware/auth');
  * /api/auth/register:
  *   post:
  *     summary: Create an unlinked parent account awaiting school activation
- *     description: No session token is issued. School staff must arrange enrollment and provide an activation invitation. Privileged accounts require authorised provisioning.
+ *     description: No session token is issued. School staff must arrange enrollment before phone-number-based account setup. Privileged accounts require authorised provisioning.
  *     tags: [Auth]
  *     security: []
  *     requestBody:
@@ -48,7 +48,7 @@ const { authenticate } = require('../middleware/auth');
  *                 example: "+254700000000"
  *     responses:
  *       201:
- *         description: Account created pending school enrollment and invitation activation
+ *         description: Account created pending school enrollment and account setup
  *         content:
  *           application/json:
  *             schema:
@@ -112,7 +112,7 @@ router.post('/login', authController.login);
  * @swagger
  * /api/auth/registration-status:
  *   post:
- *     summary: Verify a school-issued parent activation invitation
+ *     summary: Find a pending parent registration by registered phone number
  *     tags: [Auth]
  *     security: []
  *     requestBody:
@@ -121,10 +121,9 @@ router.post('/login', authController.login);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [phone, invitationCode]
+ *             required: [phone]
  *             properties:
  *               phone: { type: string, example: '+254712345678' }
- *               invitationCode: { type: string }
  *     responses:
  *       200:
  *         description: Whether a pending registration exists
@@ -144,11 +143,10 @@ router.post('/registration-status', authController.registrationStatus);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [phone, invitationCode, newPassword]
+ *             required: [phone, newPassword]
  *             properties:
  *               phone: { type: string, example: '+254712345678' }
  *               newPassword: { type: string, minLength: 6, example: secret123 }
- *               invitationCode: { type: string }
  *     responses:
  *       200:
  *         description: Registration complete; returns auth token
